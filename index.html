@@ -560,6 +560,7 @@ html,body{overflow-x:clip}
 .tb-scan{margin-top:12px;padding:14px 16px;border-radius:16px;background:#101214;color:#fff;font-size:13px;position:relative;overflow:hidden}.tb-scan i{position:absolute;left:0;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,rgba(47,179,255,.45),transparent);animation:tbscan 1s linear infinite}.tb-scan span{position:relative}
 @keyframes tbscan{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
 .tb-compare{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}.tb-compare figure{min-width:0}.tb-compare img,.tb-compare .tb-now{height:112px!important;min-height:0!important;max-height:112px!important;aspect-ratio:auto!important;width:100%!important;object-fit:cover}
+.activity .edit-btn{margin-left:auto;flex:none;padding:9px 18px}.ed-l{display:grid;gap:6px;margin:14px 0 0;font:600 12px/1 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#5b605c}.ed-l input,.ed-l select,.ed-l textarea{font:500 15px/1.3 inherit;font-family:inherit;text-transform:none;letter-spacing:0;color:#101214;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;width:100%;box-sizing:border-box}.ed-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ed-act{display:flex;gap:10px;margin-top:20px}.ed-act .button{flex:1;justify-content:center}
 </style>
 </head>
 <body><main class="shell"><div class="topline"></div>
@@ -1218,5 +1219,27 @@ window.openReturnModal=function(){_orT();const proof=document.querySelector('.it
 const _rsT=window.returnModalSuccess;
 window.returnModalSuccess=function(){const box=document.querySelector('.item-modal .trust-box');const ok=box&&box.dataset.ok,id=box&&box.dataset.id;if(ok){const T=getT();T.score=Math.min(100,T.score+2);T.checks+=1;setT(T);const st=panel.querySelector('.trust-strip');if(st){st.querySelector('strong').textContent='Trust score '+T.score}}
  _rsT();if(ok)setTimeout(()=>{const p=document.querySelector('.item-modal .modal-info p.lead');if(p)p.textContent=p.textContent+' Condition verified · seal '+id+'.'},40)};
+})();
+
+;(function(){
+const panel=document.querySelector('.dash-grid .panel');if(!panel)return;
+const LK='rs-lend';const DEF=[{n:'Photography Lighting Kit',st:'out',who:'Sam R.',due:'Nov 8',spot:'Tower Building',note:''},{n:'Wacom Drawing Tablet',st:'avail',who:'',due:'',spot:'Design & Media Center',note:''}];
+const load=()=>{try{return JSON.parse(localStorage.getItem(LK))||DEF.map(x=>({...x}))}catch(e){return DEF.map(x=>({...x}))}};
+let L=load();const save=()=>{try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}};
+const sub=x=>x.st==='out'?`With ${x.who||'a borrower'} · due back ${x.due||'soon'}`:x.st==='paused'?'Paused · hidden from search':'Available for a new request';
+const SPOTS=['Tower Building','Design & Media Center','South Building','Main Building'];
+function enhance(){const rows=[...panel.querySelectorAll('.activity')];if(!rows.length||!/With Sam R\.|Available for a new request|Paused ·/.test(panel.textContent)||panel.querySelector('.edit-btn'))return;
+ rows.forEach((r,i)=>{const x=L[i];if(!x)return;r.querySelectorAll('button').forEach(b=>b.remove());const st=r.querySelector('.small');if(st)st.textContent=sub(x);const strong=r.querySelector('strong');if(strong)strong.textContent=x.n;
+  const e=document.createElement('button');e.className='button edit-btn';e.textContent='Edit';e.onclick=()=>edit(i);r.appendChild(e)})}
+enhance();new MutationObserver(enhance).observe(panel,{childList:true});
+function edit(i){const x=L[i];modal.innerHTML=`<div class="modal-card share-modal"><div class="modal-info" style="text-align:left"><button class="modal-close" onclick="closeItem()" aria-label="Close">×</button><div class="eyebrow">EDIT YOUR LISTING</div><h2 style="font-size:34px">${x.n}</h2>
+ <label class="ed-l">Status<select id="ed-st"><option value="avail">Available</option><option value="out">Out with a borrower</option><option value="paused">Paused</option></select></label>
+ <div class="ed-2"><label class="ed-l">Borrower<input id="ed-who" value="${x.who||''}" placeholder="Name"></label><label class="ed-l">Due back<input id="ed-due" value="${x.due||''}" placeholder="e.g. Nov 8"></label></div>
+ <label class="ed-l">Pick-up spot<select id="ed-spot">${SPOTS.map(s=>`<option${s===x.spot?' selected':''}>${s}</option>`).join('')}</select></label>
+ <label class="ed-l">Note for borrowers<textarea id="ed-note" rows="3" placeholder="Condition, what's included, how to use it">${x.note||''}</textarea></label>
+ <div class="ed-act"><button class="button dark" id="ed-save">Save changes</button><button class="button" id="ed-cancel">Cancel</button></div></div></div>`;
+ modal.classList.add('open');document.body.style.overflow='hidden';const $e=id=>modal.querySelector('#'+id);$e('ed-st').value=x.st;
+ const sync=()=>{modal.querySelector('.ed-2').style.display=$e('ed-st').value==='out'?'grid':'none'};$e('ed-st').onchange=sync;sync();
+ $e('ed-cancel').onclick=closeItem;$e('ed-save').onclick=()=>{Object.assign(x,{st:$e('ed-st').value,who:$e('ed-who').value.trim(),due:$e('ed-due').value.trim(),spot:$e('ed-spot').value,note:$e('ed-note').value.trim()});save();const r=panel.querySelectorAll('.activity')[i];if(r)r.querySelector('.small').textContent=sub(x);closeItem();if(typeof toast==='function')toast('Listing updated')}}
 })();
 </script></body></html>
