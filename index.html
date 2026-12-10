@@ -566,6 +566,7 @@ html,body{overflow-x:clip}
 .hr-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hr-tags i{font-style:normal;font:600 11px/1 'JetBrains Mono',monospace;padding:6px 9px;border-radius:99px;background:#f0eee7;color:#4a4e4a}.hr-tags i.ok{background:#dcefe3;color:#1f6a45}
 .hist-row .button{flex:none;padding:9px 14px}.hist-note{font-size:11px;color:#8a8d88;margin:10px 0 0}
 @media(max-width:560px){.hist-row{flex-wrap:wrap}.hist-row .button{margin-left:90px}}
+.trust-stat{grid-column:1/-1}.trust-metric{grid-column:1/-1}
 </style>
 </head>
 <body><main class="shell"><div class="topline"></div>
@@ -1206,7 +1207,7 @@ function enhance(){const act=[...panel.querySelectorAll('.activity')];const a=ac
  const r=document.createElement('button');r.className='button dark ret-btn';r.textContent='Return';r.onclick=()=>openReturnModal();
  a.append(r,o);a.classList.add('has-ret');
  const b=act.find(x=>/Request pending/.test(x.textContent));if(b&&!b.querySelector('.pend-tag')){const t=document.createElement('span');t.className='pend-tag';t.textContent='Awaiting owner';b.appendChild(t)}
- if(!panel.querySelector('.trust-strip')){const T=getT(),d=document.createElement('div');d.className='trust-strip';d.innerHTML=`<div class="ts-seal">✓</div><div><strong>Trust score ${T.score}</strong><span>${T.checks} verified returns · every return is checked against its pickup record</span></div>`;panel.appendChild(d)}}
+}
 enhance();new MutationObserver(enhance).observe(panel,{childList:true});
 const _orT=window.openReturnModal;
 window.openReturnModal=function(){_orT();const proof=document.querySelector('.item-modal .proof');if(!proof||document.querySelector('.item-modal .trust-box'))return;
@@ -1222,7 +1223,7 @@ window.openReturnModal=function(){_orT();const proof=document.querySelector('.it
    const n=box.querySelectorAll('.tb-checks input:checked').length,match=88+n*2+Math.floor(Math.random()*3),id='TC-'+(4000+Math.floor(Math.random()*900));
    box.dataset.ok='1';box.dataset.id=id;out.innerHTML=`<div class="tb-result"><div class="ts-seal">✓</div><div><strong>Condition verified</strong><span>${match}% visual match · ${n} of 4 checks passed · seal ${id}</span><em>Simulated in this prototype</em></div></div>`;run.textContent='Checked'},900)}};
 const _rsT=window.returnModalSuccess;
-window.returnModalSuccess=function(){const box=document.querySelector('.item-modal .trust-box');const ok=box&&box.dataset.ok,id=box&&box.dataset.id;if(ok){const T=getT();T.score=Math.min(100,T.score+2);T.checks+=1;setT(T);const st=panel.querySelector('.trust-strip');if(st){st.querySelector('strong').textContent='Trust score '+T.score}}
+window.returnModalSuccess=function(){const box=document.querySelector('.item-modal .trust-box');const ok=box&&box.dataset.ok,id=box&&box.dataset.id;if(ok){const T=getT();T.score=Math.min(100,T.score+2);T.checks+=1;setT(T);document.querySelectorAll('.trust-val').forEach(e=>e.textContent=T.score)}
  _rsT();if(ok)setTimeout(()=>{const p=document.querySelector('.item-modal .modal-info p.lead');if(p)p.textContent=p.textContent+' Condition verified · seal '+id+'.'},40)};
 })();
 
@@ -1263,4 +1264,8 @@ function hist(){const t=panel.querySelector('.dash-title');if(!t||!/A FEW GOOD C
  panel.innerHTML=`<p class="dash-title">COMPLETED · RETURN HISTORY</p><div class="hist"><div class="hist-sum"><div><b>${H.length}</b><span>completed borrows</span></div><div><b>${H.reduce((a,h)=>a+h.days,0)}</b><span>days in use</span></div><div><b>100%</b><span>returned on time</span></div></div>${rows}<p class="hist-note">Illustrative prototype data.</p></div>`}
 hist();new MutationObserver(hist).observe(panel,{childList:true});
 })();
+
+;(function(){let T={score:94};try{T=JSON.parse(localStorage.getItem('rs-trust'))||T}catch(e){}
+const g=document.querySelector('#myloop .panel[style*="--green"] .stats');if(g){const d=document.createElement('div');d.className='stat trust-stat';d.style.background='var(--green)';d.innerHTML=`<strong class="trust-val">${T.score}</strong><span>trust score · every return checked against its pickup photo</span>`;g.appendChild(d)}
+const p=document.querySelector('#profile-panel .profile-metric');if(p){const d=document.createElement('div');d.className='profile-metric trust-metric';d.innerHTML=`<strong class="trust-val">${T.score}</strong><span>TRUST SCORE<br>FROM VERIFIED RETURNS</span>`;p.parentNode.appendChild(d)}})();
 </script></body></html>
