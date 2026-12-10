@@ -567,6 +567,14 @@ html,body{overflow-x:clip}
 .hist-row .button{flex:none;padding:9px 14px}.hist-note{font-size:11px;color:#8a8d88;margin:10px 0 0}
 @media(max-width:560px){.hist-row{flex-wrap:wrap}.hist-row .button{margin-left:90px}}
 .trust-stat{grid-column:1/-1}.trust-metric{grid-column:1/-1}
+.ow-link{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;font:inherit}.ow-link:hover{border-color:#101214}
+.ow-av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--blue,#2fb3ff);color:#101214;display:grid;place-items:center;font-weight:800;font-size:14px}.ow-av.big{width:68px;height:68px;font-size:22px}
+.ow-t{flex:1;min-width:0;display:grid;gap:2px}.ow-t small{font:600 10px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:#5b605c}.ow-t strong{font-size:15px}.ow-t em{font-style:normal;font-size:12px;color:#5b605c}.ow-go{font-weight:700;font-size:13px;white-space:nowrap}
+.ow-pop{text-align:left}.ow-head{display:flex;gap:16px;align-items:center}.ow-head h2{font-size:32px;margin:2px 0}.ow-sub,.ow-bio{font-size:14px;color:#5b605c;margin:4px 0}.ow-bio{margin:14px 0}
+.ow-trust{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.ow-trust div{background:#eef6f1;border-radius:14px;padding:12px}.ow-trust b{display:block;font-size:22px;letter-spacing:-.03em}.ow-trust span{font-size:11px;color:#5b605c}
+.ow-pop h3{font-size:15px;margin:18px 0 6px}.ow-row{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.ow-pop .ow-row img{height:48px!important;min-height:0!important;max-height:48px!important;width:48px!important;width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;background:#efede6}.ow-row div{flex:1;min-width:0}.ow-row strong{display:block;font-size:14px}.ow-row span{font-size:12px;color:#5b605c}.ow-row i{font:600 10px/1 'JetBrains Mono',monospace;padding:6px 9px;border-radius:99px;background:#dcefe3;color:#1f6a45;font-style:normal}
+.ow-note{font-size:11px;color:#8a8d88;margin:12px 0}.ow-cta{width:100%;justify-content:center}
+@media(max-width:560px){.ow-trust{grid-template-columns:1fr 1fr}.ow-go{display:none}}
 </style>
 </head>
 <body><main class="shell"><div class="topline"></div>
@@ -1268,4 +1276,34 @@ hist();new MutationObserver(hist).observe(panel,{childList:true});
 ;(function(){let T={score:94};try{T=JSON.parse(localStorage.getItem('rs-trust'))||T}catch(e){}
 const g=document.querySelector('#myloop .panel[style*="--green"] .stats');if(g){const d=document.createElement('div');d.className='stat trust-stat';d.style.background='var(--green)';d.innerHTML=`<strong class="trust-val">${T.score}</strong><span>trust score · every return checked against its pickup photo</span>`;g.appendChild(d)}
 const p=document.querySelector('#profile-panel .profile-metric');if(p){const d=document.createElement('div');d.className='profile-metric trust-metric';d.innerHTML=`<strong class="trust-val">${T.score}</strong><span>TRUST SCORE<br>FROM VERIFIED RETURNS</span>`;p.parentNode.appendChild(d)}})();
+
+;(function(){
+const OW=[
+ {n:'Jay Kim',init:'JK',prog:'MFA Illustration · 2nd year',since:'Sep 2025',spot:'South Building',score:97,ret:21,ontime:100,resp:'~1 hr',bio:'Shares print and paper tools. Happy to show you how to set up.'},
+ {n:'Sam Rivera',init:'SR',prog:'BFA Photography · 4th year',since:'Jan 2026',spot:'Tower Building',score:95,ret:14,ontime:96,resp:'~2 hr',bio:'Lends lighting and camera gear for shoots.'},
+ {n:'Maya Lopez',init:'ML',prog:'MDes Design Innovation',since:'Oct 2025',spot:'Design & Media Center',score:98,ret:26,ontime:100,resp:'~30 min',bio:'Digital tools, audio and drawing hardware.'},
+ {n:'Priya Nair',init:'PN',prog:'MFA Film & Video',since:'Mar 2026',spot:'Tower Building',score:93,ret:9,ontime:92,resp:'~3 hr',bio:'Sound and video kit. Always up for a quick walkthrough.'},
+ {n:'Diego Morales',init:'DM',prog:'BFA Sculpture · alum 2025',since:'Sep 2025',spot:'Main Building',score:96,ret:18,ontime:98,resp:'~1 hr',bio:'Workshop and hand tools, plus tips on materials.'},
+ {n:'Lena Weiss',init:'LW',prog:'BFA Graphic Design',since:'Nov 2025',spot:'South Building',score:94,ret:12,ontime:95,resp:'~2 hr',bio:'Colour, type and studio reference materials.'},
+ {n:'Hiya Patel',init:'HP',prog:'MDes Design Innovation · MassArt',since:'Sep 2025',spot:'Tower Building',score:94,ret:3,ontime:100,resp:'~1 hr',bio:'Lends a lighting kit and a drawing tablet. Building ReShare.'}];
+const ownerOf=k=>k===2?0:(k===3||k===5)?6:1+(k%5);
+const own=i=>OW[ownerOf(i)];
+const D=['Oct 3 → Oct 7','Oct 14 → Oct 17','Oct 20 → Oct 22','Oct 27 → Oct 29','Nov 3 → Nov 6'];
+window.openOwner=function(i){const o=own(i),oi=ownerOf(i);const lent=items.map((it,k)=>[it,k]).filter(([it,k])=>ownerOf(k)===oi).slice(0,3);
+ const borrowed=items.map((it,k)=>[it,k]).filter(([it,k])=>ownerOf(k)!==oi).slice(oi,oi+2);
+ const row=(it,k,t,tag)=>`<div class="ow-row"><img src="${it.img}" alt=""><div><strong>${it.name}</strong><span>${t}</span></div><i>${tag}</i></div>`;
+ modal.innerHTML=`<div class="modal-card share-modal"><div class="modal-info ow-pop"><button class="modal-close" onclick="backToItem(${i})" aria-label="Back to item">×</button>
+ <div class="ow-head"><div class="ow-av big">${o.init}</div><div><div class="eyebrow">MASSART MAKER</div><h2>${o.n}</h2><p class="ow-sub">${o.prog} · member since ${o.since}</p></div></div>
+ <p class="ow-bio">${o.bio}</p>
+ <div class="ow-trust"><div><b>${o.score}</b><span>trust score</span></div><div><b>${o.ret}</b><span>verified returns</span></div><div><b>${o.ontime}%</b><span>returned on time</span></div><div><b>${o.resp}</b><span>reply time</span></div></div>
+ <h3>Lending history</h3>${lent.map(([it,k],j)=>row(it,k,`Lent ${D[j%D.length]} · condition verified`,'Returned')).join('')}
+ <h3>Borrowing history</h3>${borrowed.map(([it,k],j)=>row(it,k,`Borrowed ${D[(j+2)%D.length]} · returned on time`,'Returned')).join('')}
+ <p class="ow-note">Illustrative prototype data.</p>
+ <button class="button dark ow-cta" onclick="backToItem(${i})">Request from ${o.n.split(' ')[0]} →</button></div></div>`;
+ modal.classList.add('open');document.body.style.overflow='hidden'};
+const _oiO=window.openItem;
+window.openItem=function(i){_oiO(i);const info=document.querySelector('.item-modal .modal-info');if(!info||info.querySelector('.ow-link'))return;const o=own(i);
+ const a=document.createElement('button');a.type='button';a.className='ow-link';a.innerHTML=`<span class="ow-av">${o.init}</span><span class="ow-t"><small>LISTED BY</small><strong>${o.n}</strong><em>${o.spot} · trust score ${o.score}</em></span><span class="ow-go">View profile →</span>`;a.onclick=()=>openOwner(i);
+ const anchor=[...info.querySelectorAll('button')].find(b=>/Item story|Product passport/i.test(b.textContent));if(anchor)anchor.before(a);else{const p=info.querySelector('p');if(p)p.after(a)}};
+openItem=window.openItem})();
 </script></body></html>
