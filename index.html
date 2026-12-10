@@ -583,6 +583,13 @@ html,body{overflow-x:clip}
 .item-modal .ow-link,.ow-link{background:#fff!important;color:#101214!important;border:1px solid var(--line)!important;box-shadow:none!important;transform:none!important}.item-modal .ow-link:hover{border-color:#101214!important;background:#f3f1ea!important}.ow-link .ow-av{background:#2fb3ff!important;color:#101214!important}.ow-go{font-size:26px!important;line-height:1;font-weight:400!important}
 @media(min-width:561px){.modal-card:has(.modal-gallery){width:min(760px,100%)!important;grid-template-columns:319fr 441fr!important;height:min(720px,92vh)!important;max-height:none!important}.modal-card:has(.modal-gallery) .modal-gallery{min-height:0!important;height:100%!important}.modal-card:has(.modal-gallery) .modal-info{max-height:100%!important;height:100%;overflow-y:auto;padding:36px 32px!important}.modal-card:has(.modal-gallery) .modal-actions{margin-left:-32px;margin-right:-32px;padding-left:32px;padding-right:32px;bottom:-36px;margin-bottom:-36px}.modal-card:has(.modal-gallery) .modal-info>h2{font-size:clamp(28px,3.6vw,40px)!important}}
 .ed-l select,.ed-l input:not([type=file]),.ed-l textarea{font-family:Inter,Arial,sans-serif!important;font-size:16px!important;font-weight:400!important;border:1px solid #aaa!important;border-radius:0!important;padding:12px!important;background:#fff!important;color:#101214}.ed-l select:focus,.ed-l input:focus,.ed-l textarea:focus{outline:2px solid #101214;outline-offset:0}
+.tf-card{display:flex;gap:18px;align-items:center;margin:16px 0;padding:18px;border-radius:20px;background:linear-gradient(135deg,#1f6a45,#2b8a5c);color:#fff;box-shadow:0 0 0 3px #ffd54a}
+.tf-ring{flex:none;width:92px;height:92px;border-radius:50%;background:#fff;color:#1f6a45;display:grid;place-content:center;text-align:center;border:6px solid #ffd54a}.tf-ring b{font-size:32px;letter-spacing:-.04em;line-height:1}.tf-ring span{font-size:11px;color:#5b605c}
+.tf-main{flex:1;min-width:0}.tf-main small{font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:#ffd54a}.tf-main strong{display:block;font-size:20px;margin:5px 0 8px}.tf-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}.tf-bar i{display:block;height:100%;background:#ffd54a;border-radius:99px}
+.tf-main ul{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12px}.tf-main li::before{content:'✓ ';color:#ffd54a}
+@media(max-width:560px){.tf-card{flex-direction:column;align-items:flex-start}.tf-main ul{grid-template-columns:1fr}}
+.inc-block .activity .button{flex:none;padding:9px 16px}
+.modal-card.share-modal .ow-pop{max-height:90vh;overflow-y:auto}
 </style>
 </head>
 <body><main class="shell"><div class="topline"></div>
@@ -1327,4 +1334,28 @@ window.openItem=function(i){_oiO(i);const info=document.querySelector('.item-mod
  const a=document.createElement('button');a.type='button';a.className='ow-link';a.setAttribute('aria-label','Open owner profile: '+o.n);a.innerHTML=`<span class="ow-av">${o.init}</span><span class="ow-t"><small>LISTED BY</small><strong>${o.n}</strong><em>${o.spot} · trust score ${o.score}</em></span><span class="ow-go" aria-hidden="true">›</span>`;a.onclick=()=>openOwner(i);
  const anchor=[...info.querySelectorAll('button')].find(b=>/Item story|Product passport/i.test(b.textContent));if(anchor)anchor.before(a);else{const p=info.querySelector('p');if(p)p.after(a)}};
 openItem=window.openItem})();
+
+;(function(){
+const panel=document.querySelector('.dash-grid .panel');if(!panel)return;
+const R=[
+ {k:5,who:'Ava Chen',init:'AC',prog:'MFA Photography · 2nd year',since:'Oct 2025',dates:'Dec 14 – Dec 17',days:3,msg:'Shooting portraits for my thesis book and need soft, even light. I will pick it up from Tower Building.',proj:'Thesis portrait series',score:91,ret:11,ontime:100,cond:'Verified clean on every return',resp:'~1 hr',hist:[[0,'Oct 3 → Oct 7'],[1,'Oct 21 → Oct 24'],[13,'Nov 10 → Nov 12']],st:'pending'},
+ {k:3,who:'Milan Shah',init:'MS',prog:'BFA Film & Animation · 1st year',since:'Nov 2026',dates:'Dec 12 – Dec 15',days:3,msg:'Storyboarding a short film and want to try animating on a tablet before buying one.',proj:'Short film storyboards',score:78,ret:2,ontime:100,cond:'2 returns, both verified',resp:'~4 hr',hist:[[2,'Nov 17 → Nov 19'],[16,'Nov 25 → Nov 26']],st:'pending'}];
+function block(){if(panel.querySelector('.inc-block')||!panel.querySelector('.edit-btn'))return;
+ const d=document.createElement('div');d.className='inc-block';
+ d.innerHTML=`<p class="dash-title" style="margin-top:26px">REQUESTS PENDING</p>`+R.map((r,i)=>`<div class="activity" data-r="${i}"><img src="${items[r.k].img}" alt=""><div style="flex:1;min-width:0"><strong>${items[r.k].name}</strong><br><span class="small">${r.who} wants it ${r.dates}</span></div><span class="pend-tag rq-st">${r.st==='pending'?'Needs your reply':r.st==='ok'?'Accepted':'Declined'}</span><button class="button" onclick="openBorrower(${i})">Open</button></div>`).join('');panel.appendChild(d)}
+new MutationObserver(block).observe(panel,{childList:true});block();
+function refresh(i){const r=R[i],row=panel.querySelector(`.inc-block .activity[data-r="${i}"]`);if(row){const t=row.querySelector('.rq-st');t.textContent=r.st==='ok'?'Accepted':r.st==='no'?'Declined':'Needs your reply';t.style.background=r.st==='ok'?'#dcefe3':r.st==='no'?'#f3dcdc':''}}
+window.openBorrower=function(i){const r=R[i],it=items[r.k],hi=r.score>=90?'High':'Building';
+ modal.innerHTML=`<div class="modal-card share-modal"><div class="modal-info ow-pop"><button class="modal-close" onclick="closeItem()" aria-label="Close">×</button>
+ <div class="ow-head"><div class="ow-av big">${r.init}</div><div><div class="eyebrow">WANTS TO BORROW</div><h2>${r.who}</h2><p class="ow-sub">${r.prog} · member since ${r.since}</p></div></div>
+ <div class="tf-card"><div class="tf-ring"><b>${r.score}</b><span>/100</span></div><div class="tf-main"><small>TRUST FACTOR · ${hi.toUpperCase()}</small><strong>${r.score>=90?'Reliable borrower':'New but verified'}</strong><div class="tf-bar"><i style="width:${r.score}%"></i></div><ul><li>${r.ret} verified returns</li><li>${r.ontime}% returned on time</li><li>${r.cond}</li><li>Replies ${r.resp}</li></ul></div></div>
+ <h3>Request</h3><div class="ow-row"><img src="${it.img}" alt=""><div><strong>${it.name}</strong><span>${r.dates} · ${r.days} days · pick-up ${it.loc}</span></div></div>
+ <p class="ow-bio"><b>${r.proj}</b><br>“${r.msg}”</p>
+ <h3>Borrowing history</h3>${r.hist.map(([k,t])=>`<div class="ow-row"><img src="${items[k].img}" alt=""><div><strong>${items[k].name}</strong><span>Borrowed ${t} · returned on time</span></div><i>Returned</i></div>`).join('')}
+ <p class="ow-note">Illustrative prototype data.</p>
+ <div class="ed-act"><button class="button dark" id="rq-ok">Accept request</button><button class="button" id="rq-no">Decline</button></div></div></div>`;
+ modal.classList.add('open');document.body.style.overflow='hidden';
+ modal.querySelector('#rq-ok').onclick=()=>{r.st='ok';refresh(i);closeItem();if(typeof toast==='function')toast('Request accepted')};
+ modal.querySelector('#rq-no').onclick=()=>{r.st='no';refresh(i);closeItem();if(typeof toast==='function')toast('Request declined')}};
+})();
 </script></body></html>
