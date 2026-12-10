@@ -575,6 +575,12 @@ html,body{overflow-x:clip}
 .ow-pop h3{font-size:15px;margin:18px 0 6px}.ow-row{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.ow-pop .ow-row img{height:48px!important;min-height:0!important;max-height:48px!important;width:48px!important;width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;background:#efede6}.ow-row div{flex:1;min-width:0}.ow-row strong{display:block;font-size:14px}.ow-row span{font-size:12px;color:#5b605c}.ow-row i{font:600 10px/1 'JetBrains Mono',monospace;padding:6px 9px;border-radius:99px;background:#dcefe3;color:#1f6a45;font-style:normal}
 .ow-note{font-size:11px;color:#8a8d88;margin:12px 0}.ow-cta{width:100%;justify-content:center}
 @media(max-width:560px){.ow-trust{grid-template-columns:1fr 1fr}.ow-go{display:none}}
+.ed-photos{display:flex;flex-wrap:wrap;gap:10px}.ed-ph{position:relative;width:92px;height:92px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}.ed-ph img{width:100%!important;height:100%!important;min-height:0!important;object-fit:cover}.ed-ph button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:#101214;color:#fff;cursor:pointer;line-height:1}.ed-ph em{position:absolute;left:4px;bottom:4px;font:600 9px/1 'JetBrains Mono',monospace;background:#fff;padding:3px 5px;border-radius:6px;font-style:normal}
+.ed-add{width:92px;height:92px;border:1.5px dashed #9aa09b;border-radius:12px;display:grid;place-content:center;text-align:center;font-size:24px;cursor:pointer;gap:2px}.ed-add span{font:600 10px/1 'JetBrains Mono',monospace}
+.ed-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:6px}.ed-day{border:1px solid #101214;border-radius:10px;background:#dcefe3;padding:6px 0;cursor:pointer;display:grid;gap:2px;font-family:inherit}.ed-day small{font:600 9px/1 'JetBrains Mono',monospace}.ed-day b{font-size:15px}.ed-day.off{background:repeating-linear-gradient(135deg,#eee,#eee 4px,#e2e2e2 4px,#e2e2e2 8px);border-color:#bbb;color:#999}
+.ed-open{float:right;color:#1f6a45}.ed-hint{text-transform:none;letter-spacing:0;font:400 12px/1.3 inherit;font-family:inherit;color:#7a7d78}.ed-pop{max-height:88vh;overflow:auto}
+.share-modal .modal-info:has(.ed-days){max-height:90vh;overflow-y:auto}
+.item-modal .ow-link,.ow-link{background:#fff!important;color:#101214!important;border:1px solid var(--line)!important;box-shadow:none!important;transform:none!important}.item-modal .ow-link:hover{border-color:#101214!important;background:#f3f1ea!important}.ow-link .ow-av{background:#2fb3ff!important;color:#101214!important}.ow-go{font-size:26px!important;line-height:1;font-weight:400!important}
 </style>
 </head>
 <body><main class="shell"><div class="topline"></div>
@@ -1243,21 +1249,34 @@ let L=load();const save=()=>{try{localStorage.setItem(LK,JSON.stringify(L))}catc
 const sub=x=>x.st==='out'?`With ${x.who||'a borrower'} · due back ${x.due||'soon'}`:x.st==='paused'?'Paused · hidden from search':'Available for a new request';
 const SPOTS=['Tower Building','Design & Media Center','South Building','Main Building'];
 function enhance(){const rows=[...panel.querySelectorAll('.activity:not(.inc-block .activity)')];if(!rows.length||!/With Sam R\.|Available for a new request|Paused ·/.test(panel.textContent)||panel.querySelector('.edit-btn'))return;
- rows.forEach((r,i)=>{const x=L[i];if(!x)return;r.querySelectorAll('button').forEach(b=>b.remove());const st=r.querySelector('.small');if(st)st.textContent=sub(x);const strong=r.querySelector('strong');if(strong)strong.textContent=x.n;
+ rows.forEach((r,i)=>{const x=L[i];if(!x)return;r.querySelectorAll('button').forEach(b=>b.remove());const st=r.querySelector('.small');if(st)st.textContent=sub2(x);if(x.photos){const im=r.querySelector('img');if(im)im.src=x.photos[0]}const strong=r.querySelector('strong');if(strong)strong.textContent=x.n;
   const e=document.createElement('button');e.className='button edit-btn';e.textContent='Edit';e.onclick=()=>edit(i);r.appendChild(e)})}
 function incoming(){if(panel.querySelector('.inc-block')||!panel.querySelector('.edit-btn'))return;const ti=items.find(x=>/tripod/i.test(x.name))||items[0];const d=document.createElement('div');d.className='inc-block';d.innerHTML=`<p class="dash-title" style="margin-top:26px">REQUESTS WAITING FOR YOU</p>
 <div class="activity"><img src="${items[0].img}" alt=""><div style="flex:1"><strong>Canon EOS 80D DSLR Camera</strong><br><span class="small">Ava wants it Nov 14–17</span></div><button class="button" onclick="openItem(0)">Open</button></div>
 <div class="activity"><img src="${ti.img}" alt=""><div style="flex:1"><strong>Tripod</strong><br><span class="small">Milan requested this morning</span></div><button class="button" onclick="openItem(${items.indexOf(ti)})">Open</button></div>`;panel.appendChild(d)}
 new MutationObserver(enhance).observe(panel,{childList:true});enhance();
-function edit(i){const x=L[i];modal.innerHTML=`<div class="modal-card share-modal"><div class="modal-info" style="text-align:left"><button class="modal-close" onclick="closeItem()" aria-label="Close">×</button><div class="eyebrow">EDIT YOUR LISTING</div><h2 style="font-size:34px">${x.n}</h2>
- <label class="ed-l">Status<select id="ed-st"><option value="avail">Available</option><option value="out">Out with a borrower</option><option value="paused">Paused</option></select></label>
- <div class="ed-2"><label class="ed-l">Borrower<input id="ed-who" value="${x.who||''}" placeholder="Name"></label><label class="ed-l">Due back<input id="ed-due" value="${x.due||''}" placeholder="e.g. Nov 8"></label></div>
- <label class="ed-l">Pick-up spot<select id="ed-spot">${SPOTS.map(s=>`<option${s===x.spot?' selected':''}>${s}</option>`).join('')}</select></label>
- <label class="ed-l">Note for borrowers<textarea id="ed-note" rows="3" placeholder="Condition, what's included, how to use it">${x.note||''}</textarea></label>
+const IDX=[5,3],DESC=['A complete softbox lighting kit for portraits, product shots and short films. Stands, softboxes and bulbs included. Please return every piece in its bag.','A pen tablet for drawing, animation and photo retouching. Includes the pen, spare nibs and a USB-C cable. Fully charged on pickup.'];
+const sub2=x=>(x.st==='out'?`With ${x.who||'a borrower'} · due back ${x.due||'soon'}`:x.st==='paused'?'Paused · hidden from search':'Available for a new request')+(x.days?` · ${x.days.filter(Boolean).length} of 14 days open`:'');
+function edit(i){const x=L[i],it=items[IDX[i]];x.photos=x.photos||[it.img,...(it.gallery||[])].slice(0,4);x.desc=x.desc||DESC[i];x.cat=x.cat||it.cat;x.cond=x.cond||it.condition;x.max=x.max||4;x.days=x.days||Array(14).fill(true);
+ const dn=['SUN','MON','TUE','WED','THU','FRI','SAT'],t0=new Date();const days=[...Array(14)].map((_,k)=>{const d=new Date(t0);d.setDate(t0.getDate()+k);return dn[d.getDay()]+'|'+d.getDate()});
+ const draw=()=>{modal.querySelector('.ed-photos').innerHTML=x.photos.map((p,k)=>`<div class="ed-ph"><img src="${p}" alt=""><button type="button" data-k="${k}" aria-label="Remove photo">×</button>${k===0?'<em>Cover</em>':''}</div>`).join('')+(x.photos.length<6?'<label class="ed-add">+<span>Add photo</span><input type="file" accept="image/*" multiple hidden></label>':'');
+  modal.querySelector('.ed-days').innerHTML=days.map((d,k)=>{const [n,dd]=d.split('|');return `<button type="button" class="ed-day${x.days[k]?'':' off'}" data-k="${k}"><small>${n}</small><b>${dd}</b></button>`}).join('');
+  modal.querySelector('.ed-open').textContent=x.days.filter(Boolean).length+' of 14 days open'};
+ modal.innerHTML=`<div class="modal-card share-modal"><div class="modal-info" style="text-align:left"><button class="modal-close" onclick="closeItem()" aria-label="Close">×</button><div class="eyebrow">EDIT YOUR LISTING</div><h2 style="font-size:32px">${x.n}</h2>
+ <div class="ed-l">Photos<div class="ed-photos"></div></div>
+ <label class="ed-l">Item name<input id="ed-n" value="${x.n}"></label>
+ <label class="ed-l">Description<textarea id="ed-desc" rows="4"></textarea></label>
+ <div class="ed-2"><label class="ed-l">Category<input id="ed-cat" value="${x.cat}"></label><label class="ed-l">Condition<select id="ed-cond">${['Like new','Excellent','Good','Fair'].map(c=>`<option${c===x.cond?' selected':''}>${c}</option>`).join('')}</select></label></div>
+ <div class="ed-2"><label class="ed-l">Pick-up spot<select id="ed-spot">${SPOTS.map(s=>`<option${s===x.spot?' selected':''}>${s}</option>`).join('')}</select></label><label class="ed-l">Longest loan<select id="ed-max">${[2,3,4,7].map(d=>`<option value="${d}"${d===+x.max?' selected':''}>${d} days</option>`).join('')}</select></label></div>
+ <div class="ed-l">Item availability <span class="ed-open"></span><div class="ed-days"></div><small class="ed-hint">Tap a day to mark it unavailable.${x.st==='out'?` Currently with ${x.who||'a borrower'}, due back ${x.due||'soon'}.`:''}</small></div>
  <div class="ed-act"><button class="button dark" id="ed-save">Save changes</button><button class="button" id="ed-cancel">Cancel</button></div></div></div>`;
- modal.classList.add('open');document.body.style.overflow='hidden';const $e=id=>modal.querySelector('#'+id);$e('ed-st').value=x.st;
- const sync=()=>{modal.querySelector('.ed-2').style.display=$e('ed-st').value==='out'?'grid':'none'};$e('ed-st').onchange=sync;sync();
- $e('ed-cancel').onclick=closeItem;$e('ed-save').onclick=()=>{Object.assign(x,{st:$e('ed-st').value,who:$e('ed-who').value.trim(),due:$e('ed-due').value.trim(),spot:$e('ed-spot').value,note:$e('ed-note').value.trim()});save();const r=panel.querySelectorAll('.activity')[i];if(r)r.querySelector('.small').textContent=sub(x);closeItem();if(typeof toast==='function')toast('Listing updated')}}
+ modal.classList.add('open');document.body.style.overflow='hidden';const $e=id=>modal.querySelector('#'+id);$e('ed-desc').value=x.desc;draw();
+ modal.querySelector('.ed-photos').onclick=e=>{const bt=e.target.closest('button[data-k]');if(bt&&x.photos.length>1){x.photos.splice(+bt.dataset.k,1);draw()}};
+ modal.querySelector('.ed-photos').onchange=e=>{if(e.target.type!=='file')return;[...e.target.files].forEach(f=>{if(x.photos.length<6)x.photos.push(URL.createObjectURL(f))});draw()};
+ modal.querySelector('.ed-days').onclick=e=>{const bt=e.target.closest('.ed-day');if(!bt)return;const k=+bt.dataset.k;x.days[k]=!x.days[k];draw()};
+ $e('ed-cancel').onclick=closeItem;$e('ed-save').onclick=()=>{Object.assign(x,{n:$e('ed-n').value.trim()||x.n,desc:$e('ed-desc').value.trim(),cat:$e('ed-cat').value.trim(),cond:$e('ed-cond').value,spot:$e('ed-spot').value,max:$e('ed-max').value});
+  x.photos=x.photos.filter(p=>!/^blob:/.test(p)).length?x.photos:x.photos;try{const keep={...x,photos:x.photos.filter(p=>!/^blob:/.test(p))};const all=L.map(y=>y===x?keep:y);localStorage.setItem(LK,JSON.stringify(all))}catch(e){}
+  const r=panel.querySelectorAll('.activity')[i];if(r){r.querySelector('.small').textContent=sub2(x);r.querySelector('strong').textContent=x.n;const im=r.querySelector('img');if(im)im.src=x.photos[0]}closeItem();if(typeof toast==='function')toast('Listing updated')}}
 })();
 
 ;(function(){
@@ -1303,7 +1322,7 @@ window.openOwner=function(i){const o=own(i),oi=ownerOf(i);const lent=items.map((
  modal.classList.add('open');document.body.style.overflow='hidden'};
 const _oiO=window.openItem;
 window.openItem=function(i){_oiO(i);const info=document.querySelector('.item-modal .modal-info');if(!info||info.querySelector('.ow-link'))return;const o=own(i);
- const a=document.createElement('button');a.type='button';a.className='ow-link';a.innerHTML=`<span class="ow-av">${o.init}</span><span class="ow-t"><small>LISTED BY</small><strong>${o.n}</strong><em>${o.spot} · trust score ${o.score}</em></span><span class="ow-go">View profile →</span>`;a.onclick=()=>openOwner(i);
+ const a=document.createElement('button');a.type='button';a.className='ow-link';a.setAttribute('aria-label','Open owner profile: '+o.n);a.innerHTML=`<span class="ow-av">${o.init}</span><span class="ow-t"><small>LISTED BY</small><strong>${o.n}</strong><em>${o.spot} · trust score ${o.score}</em></span><span class="ow-go" aria-hidden="true">›</span>`;a.onclick=()=>openOwner(i);
  const anchor=[...info.querySelectorAll('button')].find(b=>/Item story|Product passport/i.test(b.textContent));if(anchor)anchor.before(a);else{const p=info.querySelector('p');if(p)p.after(a)}};
 openItem=window.openItem})();
 </script></body></html>
