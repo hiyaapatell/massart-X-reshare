@@ -606,6 +606,7 @@ html,body{overflow-x:clip}
 #profile-panel .myrate{display:none!important}#profile-panel .trust-metric{grid-column:auto!important}#profile-panel .rating-metric strong i{font-style:normal;color:#f5b301;margin-left:4px;font-size:.7em}
 #profile-panel .profile-metric{padding:16px 18px!important}#profile-panel .profile-metric span{line-height:1.5!important}
 #profile-panel .rating-metric{background:var(--yellow,#ffd54a)!important}#profile-panel .rating-metric .rm-val{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1;color:#101214}#profile-panel .rating-metric .rm-val small{font-size:.45em;font-weight:600;margin-left:3px;letter-spacing:0}#profile-panel .rating-metric .rm-stars{color:#101214;font-size:17px;letter-spacing:2px;margin:6px 0 4px}#profile-panel .rating-metric span{color:#101214!important}
+.rate-score{display:inline-flex;align-items:center;gap:8px;background:#ffd54a;color:#101214;border-radius:99px;padding:7px 14px;white-space:nowrap}.rate-score b{font-size:18px;letter-spacing:-.02em}.rate-score b small{font-size:11px;font-weight:600;margin-left:1px}.rate-score i{font-style:normal;letter-spacing:1px;font-size:13px}.rate-score em{font-style:normal;font-size:11px;font-weight:600}
 </style>
 </head>
 <body><main class="shell"><div class="topline"></div>
@@ -1399,7 +1400,7 @@ window.showBorrowForm=function(idx){_sb(idx);const info=document.querySelector('
 ;(function(){
 const RK='rs-ratings';const get=()=>{try{return JSON.parse(localStorage.getItem(RK))||{}}catch(e){return{}}};const put=v=>{try{localStorage.setItem(RK,JSON.stringify(v))}catch(e){}};
 const TAGS=['On time','Took care of it','Clear communication','Easy pick-up'];
-function box(key,name){const R=get()[key];return `<div class="rate-box" data-key="${key}"><div class="rate-h"><strong>Rate ${name}</strong><small>Your rating feeds their trust factor</small></div>
+function box(key,name){const R=get()[key];return `<div class="rate-box" data-key="${key}"><div class="rate-h"><strong>Rate ${name}</strong><span class="rate-score"></span></div>
  <div class="rate-stars" role="radiogroup" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button type="button" class="${R&&n<=R.stars?'on':''}" data-n="${n}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</div>
  <div class="rate-tags">${TAGS.map(t=>`<button type="button" class="${R&&R.tags.includes(t)?'on':''}">${t}</button>`).join('')}</div>
  <textarea rows="2" placeholder="Add a note (optional)">${R?R.note:''}</textarea>
@@ -1409,7 +1410,7 @@ function bind(root){const b=root.querySelector('.rate-box');if(!b)return;let sta
  b.querySelector('.rate-stars').onclick=e=>{const x=e.target.closest('button');if(!x)return;stars=+x.dataset.n;paint()};
  b.querySelector('.rate-tags').onclick=e=>{const x=e.target.closest('button');if(x)x.classList.toggle('on')};
  b.querySelector('.rate-go').onclick=()=>{if(!stars){b.querySelector('.rate-ok').textContent='Tap a star first';return}const v=get();v[key]={stars,tags:[...b.querySelectorAll('.rate-tags .on')].map(x=>x.textContent),note:b.querySelector('textarea').value.trim()};put(v);b.querySelector('.rate-go').textContent='Update rating';b.querySelector('.rate-ok').textContent='Thanks · you rated '+stars+'/5'}}
-const wrap=(fn,sel,keyf,namef)=>{const o=window[fn];window[fn]=function(i){o(i);const m=document.querySelector('.item-modal .modal-info'),a=m&&m.querySelector(sel);if(!a)return;a.insertAdjacentHTML('afterend',box(keyf(i),namef(i)));bind(m)}};
+const wrap=(fn,sel,keyf,namef)=>{const o=window[fn];window[fn]=function(i){o(i);const m=document.querySelector('.item-modal .modal-info'),a=m&&m.querySelector(sel);if(!a)return;a.insertAdjacentHTML('afterend',box(keyf(i),namef(i)));bind(m);const rs=m.querySelector('.rate-score'),k=keyf(i),tb=m.querySelector('.ow-trust b');let v=k==='borrower-0'?[4.4,11]:k==='borrower-1'?[4.0,2]:[Math.min(4.9,(+((tb||{}).textContent)||90)*0.0465).toFixed(1)*1,8+(i%7)*2];rs.innerHTML=`<b>${v[0].toFixed(1)}<small>/5</small></b><i>★★★★★</i><em>${v[1]} ratings</em>`}};
 wrap('openBorrower','.tf-card',i=>'borrower-'+i,i=>['Ava','Milan'][i]);
 wrap('openOwner','.ow-trust',i=>'owner-'+i,i=>(document.querySelector('.ow-head h2')||{}).textContent.split(' ')[0]);
 })();
