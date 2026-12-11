@@ -591,6 +591,12 @@ html,body{overflow-x:clip}
 .inc-block .activity .button{flex:none;padding:9px 16px}
 .modal-card.share-modal .ow-pop{max-height:90vh;overflow-y:auto}
 @media(min-width:561px){.modal-card:has(.modal-gallery){height:720px!important;min-height:720px!important}.modal-card:has(.modal-gallery) .modal-info{max-height:720px!important}}
+.rq-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:#fff;font:600 13px/1 Inter,Arial,sans-serif;cursor:pointer}.rq-back:hover{border-color:#101214}.modal-info .avl button.sel{background:#2fb3ff;border-color:#101214;color:#101214}.modal-info .avl{cursor:default}
+.rate-box{margin:14px 0;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:#fff;text-align:left}.rate-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.rate-h strong{font-size:16px}.rate-h small{font-size:12px;color:#7a7d78}
+.rate-stars{display:flex;gap:4px;margin:10px 0}.rate-stars button{border:0;background:none;font-size:34px;line-height:1;color:#d4d2c9;cursor:pointer;padding:0 2px}.rate-stars button.on{color:#f5b301}.rate-stars button:hover{transform:scale(1.12)}
+.rate-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.rate-tags button{border:1px solid #aaa;background:#fff;border-radius:99px;padding:7px 12px;font:500 13px/1 Inter,Arial,sans-serif;cursor:pointer}.rate-tags button.on{background:#101214;color:#fff;border-color:#101214}
+.rate-box textarea{width:100%;box-sizing:border-box;border:1px solid #aaa;padding:10px 12px;font:400 14px/1.4 Inter,Arial,sans-serif;resize:vertical}.rate-act{display:flex;align-items:center;gap:12px;margin-top:10px}.rate-act .button{padding:10px 18px}.rate-ok{font-size:13px;color:#1f6a45}
+.rate-act .button.rate-go{flex:none!important;width:auto!important;background:#101214!important;color:#fff!important}
 </style>
 </head>
 <body><main class="shell"><div class="topline"></div>
@@ -1358,5 +1364,44 @@ window.openBorrower=function(i){const r=R[i],it=items[r.k],hi=r.score>=90?'High'
  modal.classList.add('open');document.body.style.overflow='hidden';
  modal.querySelector('#rq-ok').onclick=()=>{r.st='ok';refresh(i);closeItem();if(typeof toast==='function')toast('Request accepted')};
  modal.querySelector('#rq-no').onclick=()=>{r.st='no';refresh(i);closeItem();if(typeof toast==='function')toast('Request declined')}};
+})();
+
+;(function(){
+const SEL={};const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fd=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+function daysOf(idx){const base=new Date();return[...Array(14)].map((_,i)=>{const d=new Date(base);d.setDate(base.getDate()+i);return{d,busy:i>0&&((idx*5+i*7)%9)<3}})}
+function nextWin(D){let n=D.findIndex((x,i)=>i>0&&!x.busy&&D[i+1]&&!D[i+1].busy);if(n<0)n=D.findIndex(x=>!x.busy);return n}
+function sel(idx,D){if(!SEL[idx]){const n=nextWin(D);SEL[idx]=n>=0?{a:n,b:Math.min(n+1,13)}:{a:null,b:null}}return SEL[idx]}
+function paint(root,idx,D){const S=sel(idx,D);root.querySelectorAll('.avl button').forEach(b=>{const i=+b.dataset.i;b.classList.toggle('sel',S.a!=null&&i>=S.a&&i<=S.b)});
+ const cap=root.querySelector('.avl-next');if(cap&&S.a!=null)cap.innerHTML=`Selected <b>${fd(D[S.a].d)}${S.b>S.a?' – '+fd(D[S.b].d):''}</b> · ${S.b-S.a+1} day${S.b>S.a?'s':''} · up to 4`;
+ const pu=document.querySelector('.item-modal #rq-pu'),rt=document.querySelector('.item-modal #rq-rt');if(pu&&S.a!=null){pu.value=iso(D[S.a].d);rt.value=iso(D[S.b].d)}}
+function bind(root,idx,D){const av=root.querySelector('.avl');if(!av)return;av.onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('busy'))return;const i=+b.dataset.i,S=sel(idx,D);
+  if(S.a!=null&&S.a===S.b&&i>S.a&&i-S.a<=3&&D.slice(S.a,i+1).every(x=>!x.busy))S.b=i;else{S.a=i;S.b=i}paint(root,idx,D)};paint(root,idx,D)}
+const _oiX=window.openItem;window.openItem=function(idx){_oiX(idx);const info=document.querySelector('.item-modal .modal-info');if(!info||!info.querySelector('.avl'))return;bind(info,idx,daysOf(idx))};openItem=window.openItem;
+const _sb=window.showBorrowForm;
+window.showBorrowForm=function(idx){_sb(idx);const info=document.querySelector('.item-modal .modal-info');if(!info)return;const D=daysOf(idx),S=sel(idx,D);
+ const back=document.createElement('button');back.type='button';back.className='rq-back';back.textContent='← Back to item';back.onclick=()=>openItem(idx);info.insertBefore(back,info.querySelector('.eyebrow'));
+ const ins=info.querySelectorAll('.formrow input[type=date]');if(ins.length===2){ins[0].id='rq-pu';ins[1].id='rq-rt';ins[0].min=iso(D[0].d)}
+ const wrap=document.createElement('div');wrap.className='avl-wrap';wrap.innerHTML=`<h4>Availability</h4><p class="avl-next"></p><div class="avl">${D.map((x,i)=>`<button type="button" class="${x.busy?'busy':''}" data-i="${i}" ${x.busy?'aria-disabled="true"':''} title="${x.busy?'Booked':'Free'}">${x.d.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase()}<b>${x.d.getDate()}</b></button>`).join('')}</div>`;
+ info.querySelector('.formrow').before(wrap);bind(info,idx,D);
+ info.querySelectorAll('.formrow input[type=date]').forEach(inp=>inp.addEventListener('change',()=>{const v=inp.value,k=D.findIndex(x=>iso(x.d)===v);if(k>=0&&!D[k].busy){if(inp.id==='rq-pu'){S.a=k;if(S.b<k)S.b=k}else{S.b=Math.max(k,S.a)}paint(info,idx,D)}}))};
+})();
+
+;(function(){
+const RK='rs-ratings';const get=()=>{try{return JSON.parse(localStorage.getItem(RK))||{}}catch(e){return{}}};const put=v=>{try{localStorage.setItem(RK,JSON.stringify(v))}catch(e){}};
+const TAGS=['On time','Took care of it','Clear communication','Easy pick-up'];
+function box(key,name){const R=get()[key];return `<div class="rate-box" data-key="${key}"><div class="rate-h"><strong>Rate ${name}</strong><small>Your rating feeds their trust factor</small></div>
+ <div class="rate-stars" role="radiogroup" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button type="button" class="${R&&n<=R.stars?'on':''}" data-n="${n}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</div>
+ <div class="rate-tags">${TAGS.map(t=>`<button type="button" class="${R&&R.tags.includes(t)?'on':''}">${t}</button>`).join('')}</div>
+ <textarea rows="2" placeholder="Add a note (optional)">${R?R.note:''}</textarea>
+ <div class="rate-act"><button type="button" class="button dark rate-go">${R?'Update rating':'Submit rating'}</button><span class="rate-ok">${R?'Saved · you rated '+R.stars+'/5':''}</span></div></div>`}
+function bind(root){const b=root.querySelector('.rate-box');if(!b)return;let stars=0;const key=b.dataset.key,R=get()[key];if(R)stars=R.stars;
+ const paint=()=>b.querySelectorAll('.rate-stars button').forEach(x=>x.classList.toggle('on',+x.dataset.n<=stars));
+ b.querySelector('.rate-stars').onclick=e=>{const x=e.target.closest('button');if(!x)return;stars=+x.dataset.n;paint()};
+ b.querySelector('.rate-tags').onclick=e=>{const x=e.target.closest('button');if(x)x.classList.toggle('on')};
+ b.querySelector('.rate-go').onclick=()=>{if(!stars){b.querySelector('.rate-ok').textContent='Tap a star first';return}const v=get();v[key]={stars,tags:[...b.querySelectorAll('.rate-tags .on')].map(x=>x.textContent),note:b.querySelector('textarea').value.trim()};put(v);b.querySelector('.rate-go').textContent='Update rating';b.querySelector('.rate-ok').textContent='Thanks · you rated '+stars+'/5'}}
+const wrap=(fn,sel,keyf,namef)=>{const o=window[fn];window[fn]=function(i){o(i);const m=document.querySelector('.item-modal .modal-info'),a=m&&m.querySelector(sel);if(!a)return;a.insertAdjacentHTML('afterend',box(keyf(i),namef(i)));bind(m)}};
+wrap('openBorrower','.tf-card',i=>'borrower-'+i,i=>['Ava','Milan'][i]);
+wrap('openOwner','.ow-trust',i=>'owner-'+i,i=>(document.querySelector('.ow-head h2')||{}).textContent.split(' ')[0]);
 })();
 </script></body></html>
