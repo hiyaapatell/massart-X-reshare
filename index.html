@@ -605,6 +605,7 @@ html,body{overflow-x:clip}
 .myrate{grid-column:1/-1;width:auto}
 #profile-panel .myrate{display:none!important}#profile-panel .trust-metric{grid-column:auto!important}#profile-panel .rating-metric strong i{font-style:normal;color:#f5b301;margin-left:4px;font-size:.7em}
 #profile-panel .profile-metric{padding:16px 18px!important}#profile-panel .profile-metric span{line-height:1.5!important}
+#profile-panel .rating-metric{background:var(--yellow,#ffd54a)!important}#profile-panel .rating-metric .rm-val{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1;color:#101214}#profile-panel .rating-metric .rm-val small{font-size:.45em;font-weight:600;margin-left:3px;letter-spacing:0}#profile-panel .rating-metric .rm-stars{color:#101214;font-size:17px;letter-spacing:2px;margin:6px 0 4px}#profile-panel .rating-metric span{color:#101214!important}
 </style>
 </head>
 <body><main class="shell"><div class="topline"></div>
@@ -1424,5 +1425,5 @@ const o=window.openOwner;window.openOwner=function(i){o(i);const m=document.quer
 })();
 
 ;(function(){const t=document.querySelector('#profile-panel .trust-metric');if(!t||document.querySelector('#profile-panel .rating-metric'))return;
-t.insertAdjacentHTML('afterend','<div class="profile-metric rating-metric"><strong>4.8<i>★</i></strong><span>RATING FROM<br>14 PEOPLE</span></div>')})();
+t.insertAdjacentHTML('afterend','<div class="profile-metric rating-metric"><div class="rm-val">4.8<small>/5</small></div><div class="rm-stars" aria-label="4.8 out of 5 stars">★★★★★</div><span>RATING FROM<br>14 PEOPLE</span></div>')})();
 </script></body></html>
