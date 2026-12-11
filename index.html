@@ -597,6 +597,11 @@ html,body{overflow-x:clip}
 .rate-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.rate-tags button{border:1px solid #aaa;background:#fff;border-radius:99px;padding:7px 12px;font:500 13px/1 Inter,Arial,sans-serif;cursor:pointer}.rate-tags button.on{background:#101214;color:#fff;border-color:#101214}
 .rate-box textarea{width:100%;box-sizing:border-box;border:1px solid #aaa;padding:10px 12px;font:400 14px/1.4 Inter,Arial,sans-serif;resize:vertical}.rate-act{display:flex;align-items:center;gap:12px;margin-top:10px}.rate-act .button{padding:10px 18px}.rate-ok{font-size:13px;color:#1f6a45}
 .rate-act .button.rate-go{flex:none!important;width:auto!important;background:#101214!important;color:#fff!important}
+.myrate{margin:14px 0;padding:18px;border:1px solid var(--line);border-radius:20px;background:#fff;text-align:left}.mr-top{display:flex;justify-content:space-between;align-items:flex-start}.mr-top small{font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:#5b605c}.mr-top em{font-style:normal;font-size:13px;color:#5b605c}
+.mr-score{display:flex;align-items:baseline;gap:6px;margin-top:8px}.mr-score b{font-size:44px;letter-spacing:-.04em;line-height:1}.mr-score span{color:#7a7d78}.mr-stars{color:#f5b301;font-size:22px;letter-spacing:2px}
+.mr-bars{display:grid;gap:5px;margin:12px 0;font-size:12px}.mr-bars div{display:grid;grid-template-columns:26px 1fr 20px;gap:8px;align-items:center}.mr-bars i{height:7px;border-radius:99px;background:#ecebe4;overflow:hidden;display:block}.mr-bars u{display:block;height:100%;background:#f5b301;border-radius:99px}
+.mr-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.mr-tags span{font:600 11px/1 'JetBrains Mono',monospace;padding:6px 9px;border-radius:99px;background:#eef6f1;color:#1f6a45}
+.myrate blockquote{margin:8px 0 0;padding:10px 12px;background:#f7f6f1;border-radius:12px;font-size:13px}.myrate cite{display:block;margin-top:3px;font-size:11px;color:#7a7d78;font-style:normal}.mr-note{font-size:11px;color:#8a8d88;margin:10px 0 0}
 </style>
 </head>
 <body><main class="shell"><div class="topline"></div>
@@ -1403,5 +1408,15 @@ function bind(root){const b=root.querySelector('.rate-box');if(!b)return;let sta
 const wrap=(fn,sel,keyf,namef)=>{const o=window[fn];window[fn]=function(i){o(i);const m=document.querySelector('.item-modal .modal-info'),a=m&&m.querySelector(sel);if(!a)return;a.insertAdjacentHTML('afterend',box(keyf(i),namef(i)));bind(m)}};
 wrap('openBorrower','.tf-card',i=>'borrower-'+i,i=>['Ava','Milan'][i]);
 wrap('openOwner','.ow-trust',i=>'owner-'+i,i=>(document.querySelector('.ow-head h2')||{}).textContent.split(' ')[0]);
+})();
+
+;(function(){
+const card=()=>`<div class="myrate"><div class="mr-top"><div><small>YOUR RATING FROM OTHERS</small><div class="mr-score"><b>4.8</b><span>/ 5</span></div><div class="mr-stars" aria-label="4.8 out of 5">★★★★★</div></div><em>14 ratings</em></div>
+ <div class="mr-bars">${[[5,12],[4,2],[3,0],[2,0],[1,0]].map(([n,c])=>`<div><span>${n}★</span><i><u style="width:${c/14*100}%"></u></i><span>${c}</span></div>`).join('')}</div>
+ <div class="mr-tags"><span>On time · 11</span><span>Took care of it · 9</span><span>Clear communication · 8</span></div>
+ <blockquote>“Lights were clean and exactly as described.” <cite>Sam R.</cite></blockquote><blockquote>“Easy pick-up, quick replies.” <cite>Ava C.</cite></blockquote>
+ <p class="mr-note">Ratings come from people you've lent to. You can't edit them. Illustrative prototype data.</p></div>`;
+const p=document.querySelector('#profile-panel .trust-metric');if(p)p.insertAdjacentHTML('afterend',card());
+const o=window.openOwner;window.openOwner=function(i){o(i);const m=document.querySelector('.item-modal .modal-info');if(!m)return;if((m.querySelector('.ow-head h2')||{}).textContent==='Hiya Patel'){const rb=m.querySelector('.rate-box');if(rb)rb.outerHTML=card()}};
 })();
 </script></body></html>
