@@ -1415,8 +1415,8 @@ wrap('openOwner','.ow-trust',i=>'owner-'+i,i=>(document.querySelector('.ow-head 
 })();
 
 ;(function(){
-const card=()=>`<div class="myrate"><div class="mr-top"><div><small>YOUR RATING FROM OTHERS</small><div class="mr-score"><b>4.8</b><span>/ 5</span></div><div class="mr-stars" aria-label="4.8 out of 5">★★★★★</div></div><em>14 ratings</em></div>
- <div class="mr-bars">${[[5,12],[4,2],[3,0],[2,0],[1,0]].map(([n,c])=>`<div><span>${n}★</span><i><u style="width:${c/14*100}%"></u></i><span>${c}</span></div>`).join('')}</div>
+const card=()=>`<div class="myrate"><div class="mr-top"><div><small>YOUR RATING FROM OTHERS</small><div class="mr-score"><b>4.4</b><span>/ 5</span></div><div class="mr-stars" aria-label="4.4 out of 5">★★★★★</div></div><em>14 ratings</em></div>
+ <div class="mr-bars">${[[5,8],[4,4],[3,2],[2,0],[1,0]].map(([n,c])=>`<div><span>${n}★</span><i><u style="width:${c/14*100}%"></u></i><span>${c}</span></div>`).join('')}</div>
  <div class="mr-tags"><span>On time · 11</span><span>Took care of it · 9</span><span>Clear communication · 8</span></div>
  <blockquote>“Lights were clean and exactly as described.” <cite>Sam R.</cite></blockquote><blockquote>“Easy pick-up, quick replies.” <cite>Ava C.</cite></blockquote>
  <p class="mr-note">Ratings come from people you've lent to. You can't edit them. Illustrative prototype data.</p></div>`;
@@ -1425,5 +1425,5 @@ const o=window.openOwner;window.openOwner=function(i){o(i);const m=document.quer
 })();
 
 ;(function(){const t=document.querySelector('#profile-panel .trust-metric');if(!t||document.querySelector('#profile-panel .rating-metric'))return;
-t.insertAdjacentHTML('afterend','<div class="profile-metric rating-metric"><div class="rm-val">4.8<small>/5</small></div><div class="rm-stars" aria-label="4.8 out of 5 stars">★★★★★</div><span>RATING FROM<br>14 PEOPLE</span></div>')})();
+t.insertAdjacentHTML('afterend','<div class="profile-metric rating-metric"><div class="rm-val">4.4<small>/5</small></div><div class="rm-stars" aria-label="4.4 out of 5 stars">★★★★★</div><span>RATING FROM<br>14 PEOPLE</span></div>')})();
 </script></body></html>
