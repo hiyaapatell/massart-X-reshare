@@ -607,6 +607,7 @@ html,body{overflow-x:clip}
 #profile-panel .profile-metric{padding:16px 18px!important}#profile-panel .profile-metric span{line-height:1.5!important}
 #profile-panel .rating-metric{background:var(--yellow,#ffd54a)!important}#profile-panel .rating-metric .rm-val{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1;color:#101214}#profile-panel .rating-metric .rm-val small{font-size:.45em;font-weight:600;margin-left:3px;letter-spacing:0}#profile-panel .rating-metric .rm-stars{color:#101214;font-size:17px;letter-spacing:2px;margin:6px 0 4px}#profile-panel .rating-metric span{color:#101214!important}
 .rate-score{display:inline-flex;align-items:center;gap:8px;background:#ffd54a;color:#101214;border-radius:99px;padding:7px 14px;white-space:nowrap}.rate-score b{font-size:18px;letter-spacing:-.02em}.rate-score b small{font-size:11px;font-weight:600;margin-left:1px}.rate-score i{font-style:normal;letter-spacing:1px;font-size:13px}.rate-score em{font-style:normal;font-size:11px;font-weight:600}
+.rr-steps{display:flex;gap:8px;margin:14px 0}.rr-steps span{flex:1;text-align:center;padding:9px 6px;border-radius:99px;background:#ecebe4;font:600 12px/1 'JetBrains Mono',monospace;color:#7a7d78}.rr-steps span.on{background:#101214;color:#fff}.ret-block .activity .button{flex:none;padding:9px 16px}#rr-acc:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body><main class="shell"><div class="topline"></div>
@@ -1427,4 +1428,45 @@ const o=window.openOwner;window.openOwner=function(i){o(i);const m=document.quer
 
 ;(function(){const t=document.querySelector('#profile-panel .trust-metric');if(!t||document.querySelector('#profile-panel .rating-metric'))return;
 t.insertAdjacentHTML('afterend','<div class="profile-metric rating-metric"><div class="rm-val">4.4<small>/5</small></div><div class="rm-stars" aria-label="4.4 out of 5 stars">★★★★★</div><span>RATING FROM<br>14 PEOPLE</span></div>')})();
+
+;(function(){
+const panel=document.querySelector('.dash-grid .panel');if(!panel)return;
+const RK='rs-ratings',RT=['On time','Took care of it','Clear communication','Easy pick-up'];
+const gR=()=>{try{return JSON.parse(localStorage.getItem(RK))||{}}catch(e){return{}}},pR=v=>{try{localStorage.setItem(RK,JSON.stringify(v))}catch(e){}};
+const Q=[{k:5,who:'Sam Rivera',init:'SR',score:95,ret:14,rate:4.4,n:12,out:'Nov 5',back:'Nov 8',spot:'Tower Building',st:'new',seal:null,note:'Everything is in the bag. One softbox zip is a bit stiff.'}];
+function block(){if(panel.querySelector('.ret-block')||!panel.querySelector('.inc-block'))return;
+ const d=document.createElement('div');d.className='ret-block';
+ d.innerHTML=`<p class="dash-title" style="margin-top:26px">RETURN REQUESTS</p>`+Q.map((r,i)=>`<div class="activity" data-q="${i}"><img src="${items[r.k].img}" alt=""><div style="flex:1;min-width:0"><strong>${items[r.k].name}</strong><br><span class="small">${r.who} is returning it · photo proof attached</span></div><span class="pend-tag rq-st"></span><button class="button" onclick="openReturnReq(${i})">Review</button></div>`).join('');
+ panel.appendChild(d);Q.forEach((_,i)=>tag(i))}
+function tag(i){const r=Q[i],t=panel.querySelector(`.ret-block [data-q="${i}"] .rq-st`);if(!t)return;t.textContent=r.st==='done'?'Returned · verified':r.st==='ver'?'Verified · rate to accept':'Needs verification';t.style.background=r.st==='done'?'#dcefe3':''}
+new MutationObserver(block).observe(panel,{childList:true});setTimeout(block,0);block();
+window.openReturnReq=function(i){const r=Q[i],it=items[r.k],sv=gR()['return-'+i];let stars=sv?sv.stars:0,verified=r.st!=='new';
+ const gal=(it.gallery&&it.gallery[1])||it.img;
+ modal.innerHTML=`<div class="modal-card share-modal"><div class="modal-info ow-pop"><button class="modal-close" onclick="closeItem()" aria-label="Close">×</button>
+ <div class="ow-head"><div class="ow-av big">${r.init}</div><div><div class="eyebrow">RETURN REQUEST</div><h2>${r.who}</h2><p class="ow-sub">Returning ${it.name} · borrowed ${r.out} → ${r.back} · ${r.spot}</p></div></div>
+ <div class="rr-steps"><span class="on">1 Verify</span><span id="rr-s2">2 Rate</span><span id="rr-s3">3 Accept</span></div>
+ <div class="tf-card"><div class="tf-ring"><b>${r.score}</b><span>/100</span></div><div class="tf-main"><small>TRUST FACTOR · HIGH</small><strong>Reliable borrower</strong><div class="tf-bar"><i style="width:${r.score}%"></i></div><ul><li>${r.ret} verified returns</li><li>${r.rate}/5 from ${r.n} ratings</li><li>Returned on time</li><li>Photo proof attached</li></ul></div></div>
+ <h3>Verify condition</h3>
+ <div class="tb-compare"><figure><img alt="" src="${it.img}"><figcaption>At pickup</figcaption></figure><div class="tb-vs">↔</div><figure><img alt="" src="${gal}"><figcaption>Returned</figcaption></figure></div>
+ <div class="tb-checks"><label><input type="checkbox" checked> Powers on</label><label><input type="checkbox" checked> No new damage</label><label><input type="checkbox" checked> All parts included</label><label><input type="checkbox"> Cleaned</label></div>
+ <p class="ow-bio">Borrower note: “${r.note}”</p>
+ <button type="button" class="button tb-run" id="rr-ver">Run trust check</button><div class="tb-out" id="rr-out"></div>
+ <div class="rate-box"><div class="rate-h"><strong>Rate ${r.who.split(' ')[0]}</strong><span class="rate-score"><b>${r.rate.toFixed(1)}<small>/5</small></b><i>★★★★★</i><em>${r.n} ratings</em></span></div>
+ <div class="rate-stars">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${n<=stars?'on':''}" aria-label="${n} stars">★</button>`).join('')}</div>
+ <div class="rate-tags">${RT.map(t=>`<button type="button" class="${sv&&sv.tags.includes(t)?'on':''}">${t}</button>`).join('')}</div>
+ <textarea rows="2" placeholder="Add a note (optional)">${sv?sv.note:''}</textarea><div class="rate-act"><span class="rate-ok" id="rr-ok">${sv?'Saved · you can change this any time':'Rate before accepting'}</span></div></div>
+ <p class="ow-note">Illustrative prototype data. Simulated verification.</p>
+ <div class="ed-act"><button class="button dark" id="rr-acc" disabled>Accept return</button><button class="button" id="rr-cl">Close</button></div></div></div>`;
+ modal.classList.add('open');document.body.style.overflow='hidden';
+ const $=s=>modal.querySelector(s),acc=$('#rr-acc'),state=()=>{const ok=verified&&stars>0;acc.disabled=r.st==='done'||!ok;acc.textContent=r.st==='done'?'Return accepted ✓':'Accept return';$('#rr-s2').classList.toggle('on',verified);$('#rr-s3').classList.toggle('on',ok)};
+ const save=()=>{const v=gR();v['return-'+i]={stars,tags:[...modal.querySelectorAll('.rate-tags .on')].map(x=>x.textContent),note:$('.rate-box textarea').value.trim()};pR(v);$('#rr-ok').textContent='Saved · you can change this any time'};
+ $('.rate-stars').onclick=e=>{const x=e.target.closest('button');if(!x)return;stars=+x.dataset.n;modal.querySelectorAll('.rate-stars button').forEach(b=>b.classList.toggle('on',+b.dataset.n<=stars));save();state()};
+ $('.rate-tags').onclick=e=>{const x=e.target.closest('button');if(x){x.classList.toggle('on');if(stars)save()}};
+ $('.rate-box textarea').onchange=()=>{if(stars)save()};
+ const showRes=()=>{$('#rr-out').innerHTML=`<div class="tb-result"><div class="ts-seal">✓</div><div><strong>Condition verified</strong><span>96% visual match · ${modal.querySelectorAll('.tb-checks input:checked').length} of 4 checks · seal ${r.seal}</span><em>Simulated in this prototype</em></div></div>`;$('#rr-ver').textContent='Verified';$('#rr-ver').disabled=true};
+ if(verified){r.seal=r.seal||'TC-4310';showRes()}
+ $('#rr-ver').onclick=()=>{const b=$('#rr-ver');b.disabled=true;const st=['Matching returned photo to pickup record…','Reading the condition checklist…','Writing it to the item story…'];let k=0;$('#rr-out').innerHTML='<div class="tb-scan"><i></i><span></span></div>';const sp=$('#rr-out span');sp.textContent=st[0];const iv=setInterval(()=>{k++;if(k<st.length){sp.textContent=st[k];return}clearInterval(iv);r.seal='TC-'+(4300+Math.floor(Math.random()*90));verified=true;if(r.st==='new')r.st='ver';tag(i);showRes();state()},900)};
+ acc.onclick=()=>{r.st='done';tag(i);state();if(typeof toast==='function')toast('Return accepted · condition verified')};
+ $('#rr-cl').onclick=closeItem;state()};
+})();
 </script></body></html>
