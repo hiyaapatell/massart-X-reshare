@@ -610,6 +610,7 @@ html,body{overflow-x:clip}
 .rr-steps{display:flex;gap:8px;margin:14px 0}.rr-steps span{flex:1;text-align:center;padding:9px 6px;border-radius:99px;background:#ecebe4;font:600 12px/1 'JetBrains Mono',monospace;color:#7a7d78}.rr-steps span.on{background:#101214;color:#fff}.ret-block .activity .button{flex:none;padding:9px 16px}#rr-acc:disabled{opacity:.45;cursor:not-allowed}
 .rate-score{display:none!important}
 .score-only{margin:14px 0}.score-only .rate-score.show{display:inline-flex!important}
+.ow-head{flex-wrap:wrap}.ow-head>div:nth-child(2){flex:1;min-width:200px}.ow-head .score-only{margin:0 48px 0 auto;flex:none}.ow-head .score-only .rate-score.show{padding:8px 14px}
 </style>
 </head>
 <body><main class="shell"><div class="topline"></div>
@@ -1472,5 +1473,5 @@ window.openReturnReq=function(i){const r=Q[i],it=items[r.k],sv=gR()['return-'+i]
  $('#rr-cl').onclick=closeItem;state()};
 })();
 
-;(function(){['openBorrower','openOwner'].forEach(fn=>{const o=window[fn];window[fn]=function(i){o(i);const m=document.querySelector('.item-modal .modal-info'),b=m&&m.querySelector('.rate-box');if(!b)return;const sc=b.querySelector('.rate-score');const own=(m.querySelector('.myrate'));const html=sc?sc.innerHTML:'';b.outerHTML=`<div class="score-only"><span class="rate-score show">${html}</span></div>`}})})();
+;(function(){['openBorrower','openOwner'].forEach(fn=>{const o=window[fn];window[fn]=function(i){o(i);const m=document.querySelector('.item-modal .modal-info'),b=m&&m.querySelector('.rate-box');if(!b)return;const sc=b.querySelector('.rate-score');const own=(m.querySelector('.myrate'));const html=sc?sc.innerHTML:'';b.remove();const hd=m.querySelector('.ow-head');if(hd)hd.insertAdjacentHTML('beforeend',`<div class="score-only"><span class="rate-score show">${html}</span></div>`)}})})();
 </script></body></html>
