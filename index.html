@@ -603,6 +603,8 @@ html,body{overflow-x:clip}
 .mr-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.mr-tags span{font:600 11px/1 'JetBrains Mono',monospace;padding:6px 9px;border-radius:99px;background:#eef6f1;color:#1f6a45}
 .myrate blockquote{margin:8px 0 0;padding:10px 12px;background:#f7f6f1;border-radius:12px;font-size:13px}.myrate cite{display:block;margin-top:3px;font-size:11px;color:#7a7d78;font-style:normal}.mr-note{font-size:11px;color:#8a8d88;margin:10px 0 0}
 .myrate{grid-column:1/-1;width:auto}
+#profile-panel .myrate{display:none!important}#profile-panel .trust-metric{grid-column:auto!important}#profile-panel .rating-metric strong i{font-style:normal;color:#f5b301;margin-left:4px;font-size:.7em}
+#profile-panel .profile-metric{padding:16px 18px!important}#profile-panel .profile-metric span{line-height:1.5!important}
 </style>
 </head>
 <body><main class="shell"><div class="topline"></div>
@@ -1420,4 +1422,7 @@ const card=()=>`<div class="myrate"><div class="mr-top"><div><small>YOUR RATING 
 const p=document.querySelector('#profile-panel .trust-metric');if(p)p.insertAdjacentHTML('afterend',card());
 const o=window.openOwner;window.openOwner=function(i){o(i);const m=document.querySelector('.item-modal .modal-info');if(!m)return;if((m.querySelector('.ow-head h2')||{}).textContent==='Hiya Patel'){const rb=m.querySelector('.rate-box');if(rb)rb.outerHTML=card()}};
 })();
+
+;(function(){const t=document.querySelector('#profile-panel .trust-metric');if(!t||document.querySelector('#profile-panel .rating-metric'))return;
+t.insertAdjacentHTML('afterend','<div class="profile-metric rating-metric"><strong>4.8<i>★</i></strong><span>RATING FROM<br>14 PEOPLE</span></div>')})();
 </script></body></html>
